@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="https://i.ibb.co/84sTn2W3/screencapture-localhost-8080-ar-2026-08-11-06-56-31.png" alt="Al3azzazy Egypt Banner" width="100%"/>
-
 # 🛏️ Al3azzazy Egypt | العزازي مولمصر
 
 ### Premium Sleep. Delivered.
@@ -275,5 +273,6 @@ Made with 💤 and ☕ for better sleep in Egypt
 **Al3azzazy Egypt** © 2026
 
 </div>
-#   a l 3 z z a z y . s t o r e  
+#   a l 3 z z a z y . s t o r e 
+ 
  
