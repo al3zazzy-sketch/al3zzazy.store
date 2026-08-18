@@ -1,7 +1,4 @@
 <div align="center">
-
-<img src="https://i.ibb.co/84sTn2W3/screencapture-localhost-8080-ar-2026-08-11-06-56-31.png" alt="Al3azzazy Egypt Banner" width="100%"/>
-
 # 🛏️ Al3azzazy Egypt | العزازي مولمصر
 
 ### Premium Sleep. Delivered.
