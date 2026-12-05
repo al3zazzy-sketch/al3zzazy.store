@@ -4,22 +4,21 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { usePWA } from "@/components/common/PWAInstallPrompt";
 import { useLocale, useT } from "@/lib/locale";
-import { InitialLoadProvider } from "@/lib/initial-load";
+import { isLocale } from "@/lib/i18n";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_EN, absoluteUrl } from "@/lib/seo";
 
-/** Brand logo used across the storefront header — preloaded so it is ready the
- *  moment the preloader lifts. */
-const SITE_LOGO_URL =
-  "https://i.ibb.co/Z5Sxv6K/Chat-GPT-Image-Aug-13-2026-06-46-12-PM.png";
+/** Header logo (optimized WebP, ~8x smaller than the original PNG). */
+const SITE_LOGO_URL = "/images/brand/logo-320.webp";
 
 export function NotFoundComponent() {
   const locale = useLocale();
@@ -63,9 +62,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
       <div className="max-w-md text-center space-y-3">
         <p className="text-6xl">⚠️</p>
         <h1 className="text-xl font-bold text-foreground">{t("common.errorTitle")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t("common.errorHint")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("common.errorHint")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -93,37 +90,40 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "العزازي مول | Al3azzazy — ملابس أطفال ومستلزمات مدرسية" },
-      {
-        name: "description",
-        content:
-          "العزازي مول — تسوق أرقى ملابس الأطفال، ملابس حديثي الولادة والمحير، وحقائب ومستلزمات المدرسة بأفضل الجودة والأسعار.",
-      },
+      { title: "العزازي مول كفر الزيات | ملابس أطفال ومستلزمات مدرسية" },
+      { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "العزازي مول Al3azzazy" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "googlebot", content: "index, follow" },
+      { name: "geo.region", content: "EG-GH" },
+      { name: "geo.placename", content: "Kafr El Zayat, Gharbia, Egypt" },
+      { name: "format-detection", content: "telephone=no" },
       { name: "theme-color", content: "#0284c7" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "العزازي مول" },
-      { property: "og:title", content: "العزازي مول | Al3azzazy" },
-      {
-        property: "og:description",
-        content:
-          "تسوق أرقى ملابس الأطفال ومستلزمات المدرسة | Shop kids fashion, newborn wear & school supplies with Al3azzazy.",
-      },
+      { property: "og:title", content: `${SITE_NAME} | ${SITE_NAME_EN}` },
+      { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "العزازي مول Al3azzazy" },
+      { property: "og:site_name", content: `${SITE_NAME} ${SITE_NAME_EN}` },
+      { property: "og:image", content: absoluteUrl(OG_IMAGE) },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: `${SITE_NAME} | ${SITE_NAME_EN}` },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
+      { name: "twitter:image", content: absoluteUrl(OG_IMAGE) },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+      { rel: "icon", href: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { rel: "icon", href: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "apple-touch-icon", href: "/icons/icon-192.svg" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "preconnect", href: "https://firestore.googleapis.com", crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://i.ibb.co", crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://lh3.googleusercontent.com", crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://images.unsplash.com", crossOrigin: "anonymous" },
-      { rel: "preload", as: "image", href: SITE_LOGO_URL, fetchPriority: "high" },
+      { rel: "dns-prefetch", href: "https://lh3.googleusercontent.com" },
+      { rel: "preload", as: "image", href: SITE_LOGO_URL, type: "image/webp" },
     ],
   }),
   shellComponent: RootShell,
@@ -133,8 +133,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // The document language/direction must be correct in the SSR HTML (crawlers
+  // and first paint), not only after hydration.
+  const pathname = useRouterState({ select: (state) => state.location.pathname }) || "";
+  const first = pathname.split("/").filter(Boolean)[0];
+  const activeLocale = isLocale(first) ? first : "ar";
+  const dir = activeLocale === "ar" ? "rtl" : "ltr";
+
   return (
-    <html lang="en">
+    <html lang={activeLocale} dir={dir}>
       <head>
         <HeadContent />
       </head>
@@ -152,9 +159,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <InitialLoadProvider>
-        <Outlet />
-      </InitialLoadProvider>
+      <Outlet />
       <SpeedInsights />
     </QueryClientProvider>
   );

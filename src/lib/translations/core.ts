@@ -70,6 +70,8 @@ export const coreDict = {
   "hero.ctaPrimary": { ar: "تسوق الآن", en: "Shop now" },
   "hero.ctaSecondary": { ar: "تصفح مستلزمات المدرسة", en: "Explore School Supplies" },
   "hero.slide": { ar: "شريحة {index}", en: "Slide {index}" },
+  "hero.previous": { ar: "الشريحة السابقة", en: "Previous slide" },
+  "hero.next": { ar: "الشريحة التالية", en: "Next slide" },
 
   // sections
   "section.categories": { ar: "تسوق حسب الفئة", en: "Shop by category" },

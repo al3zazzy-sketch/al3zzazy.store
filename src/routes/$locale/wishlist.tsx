@@ -9,6 +9,7 @@ import { Heart, ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/$locale/wishlist")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, follow" }] }),
   component: WishlistPage,
 });
 

@@ -7,6 +7,7 @@ import {
   useFormatters,
 } from "@/lib/locale";
 import type { Order } from "@/lib/types";
+import { pickLocalized } from "@/lib/format";
 import {
   CalendarDays,
   CheckCircle2,
@@ -26,6 +27,12 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/$locale/checkout/confirmation")({
+  head: () => ({
+    meta: [
+      { name: "robots", content: "noindex, nofollow" },
+      { title: "تأكيد الطلب | العزازي مول" },
+    ],
+  }),
   component: ConfirmationPage,
 });
 
@@ -50,6 +57,10 @@ export interface PageCopyProps {
   noOrder: string;
   noOrderHint: string;
   loading: string;
+  whatsappTitle: string;
+  whatsappText: string;
+  whatsappButton: string;
+  whatsappHint: string;
 }
 
 const getPageCopy = (dir: "rtl" | "ltr"): PageCopyProps =>
@@ -76,6 +87,11 @@ const getPageCopy = (dir: "rtl" | "ltr"): PageCopyProps =>
       noOrderHint:
         "ربما تم فتح الصفحة مباشرة أو انتهت جلسة الطلب. ارجع إلى المتجر وحاول مرة أخرى.",
       loading: "جارٍ تحميل بيانات الطلب...",
+      whatsappTitle: "أكِّد طلبك عبر واتساب",
+      whatsappText:
+        "يمكنك تأكيد طلبك مباشرة عبر واتساب بضغطة واحدة. سيتم فتح محادثة مع فريق الدعم مع رسالة جاهزة تحتوي على تفاصيل طلبك بالكامل لتسريع تأكيده وتجهيزه.",
+      whatsappButton: "تأكيد الطلب عبر واتساب",
+      whatsappHint: "رسالة جاهزة تحتوي على بيانات طلبك — راجعها ثم أرسلها.",
     }
     : {
       storeName: "Al3azzazy",
@@ -99,7 +115,83 @@ const getPageCopy = (dir: "rtl" | "ltr"): PageCopyProps =>
       noOrderHint:
         "The page may have been opened directly or the checkout session has expired. Return to the store and try again.",
       loading: "Loading order details...",
+      whatsappTitle: "Confirm your order on WhatsApp",
+      whatsappText:
+        "Confirm your order directly on WhatsApp with one click. A chat with our support team opens with a ready-made message containing your full order details, so your order can be confirmed and prepared faster.",
+      whatsappButton: "Confirm Order via WhatsApp",
+      whatsappHint: "The message is pre-filled with your order details — review it, then send.",
     };
+
+const WHATSAPP_NUMBER = "201227775347";
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.347-.347.52-.52.174-.174.232-.298.347-.497.115-.198.058-.372-.03-.521-.087-.149-.669-1.612-.916-2.207-.24-.579-.486-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.511-5.26c.002-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.884 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+    </svg>
+  );
+}
+
+const money = (amount: number) =>
+  `${new Intl.NumberFormat("en-EG", { maximumFractionDigits: 0 }).format(Math.round(amount))} ج.م`;
+
+/** Builds the Arabic WhatsApp confirmation message from the real completed order. */
+function buildWhatsAppMessage(order: Order) {
+  const items = order.lines
+    .map((line, index) => {
+      const name = pickLocalized(line.name, "ar");
+      const options = Object.values(line.options ?? {})
+        .filter(Boolean)
+        .map(String)
+        .join("، ");
+      const lineTotal = money(line.unitPrice * line.quantity);
+      return `${index + 1}. ${name}${options ? ` — ${options}` : ""}\n   الكمية: ${line.quantity} × ${money(line.unitPrice)} = ${lineTotal}`;
+    })
+    .join("\n");
+
+  const addressLines = [
+    order.address.governorate ? `المحافظة: ${order.address.governorate}` : "",
+    order.address.city ? `المدينة / المنطقة: ${order.address.city}` : "",
+    order.address.street ? `العنوان بالتفصيل: ${order.address.street}` : "",
+    order.address.notes ? `ملاحظات التوصيل: ${order.address.notes}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const orderDate = new Date(order.createdAt).toLocaleDateString("en-GB");
+
+  return [
+    "مرحبًا، أود تأكيد طلبي الذي قمت بإتمامه على الموقع.",
+    "",
+    `رقم الطلب: #${order.number}`,
+    `تاريخ الطلب: ${orderDate}`,
+    "",
+    "تفاصيل الطلب:",
+    items,
+    "",
+    `إجمالي المنتجات: ${money(order.subtotal)}`,
+    `الشحن: ${order.shipping === 0 ? "مجاني" : money(order.shipping)}`,
+    ...(order.discount > 0 ? [`الخصم: -${money(order.discount)}`] : []),
+    `إجمالي الطلب: ${money(order.total)}`,
+    "",
+    "بيانات العميل:",
+    `الاسم: ${order.address.fullName || "—"}`,
+    `رقم الهاتف: ${order.address.phone || "—"}`,
+    ...(order.address.email ? [`البريد الإلكتروني: ${order.address.email}`] : []),
+    `طريقة الدفع: ${order.paymentMethod === "cod" ? "الدفع عند الاستلام" : "الدفع بالبطاقة"}`,
+    "",
+    "عنوان التوصيل:",
+    addressLines || "—",
+    "",
+    "برجاء تأكيد استلام الطلب، وشكرًا لكم.",
+  ].join("\n");
+}
 
 function ConfirmationPage() {
   const L = useLocalized();
@@ -130,6 +222,10 @@ function ConfirmationPage() {
     if (!order) return;
     window.print();
   };
+
+  const whatsappHref = order
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage(order))}`
+    : "";
 
   // Professional invoice data for print
   const invoiceData = order
@@ -782,6 +878,62 @@ function ConfirmationPage() {
             <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-muted-foreground">
               {copy.noOrderHint}
             </p>
+          </section>
+        )}
+
+        {isHydrated && order && (
+          <section
+            aria-labelledby="whatsapp-confirm-title"
+            className="print-hide mt-6 overflow-hidden rounded-[2rem] border border-[#25D366]/30 bg-card shadow-[0_24px_70px_-40px_rgba(18,140,126,0.45)] sm:mt-8"
+          >
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#25D366] via-[#128C7E] to-[#25D366]" />
+            <div className="flex flex-col gap-6 bg-gradient-to-br from-[#25D366]/10 via-card to-card p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+              <div className="flex items-start gap-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-lg shadow-[#25D366]/30 ring-4 ring-[#25D366]/15">
+                  <WhatsAppIcon className="h-8 w-8" />
+                </span>
+                <div className="min-w-0">
+                  <h2
+                    id="whatsapp-confirm-title"
+                    className="text-lg font-black tracking-tight text-foreground sm:text-xl"
+                  >
+                    {copy.whatsappTitle}
+                  </h2>
+                  <p className="mt-1.5 max-w-xl text-sm leading-7 text-muted-foreground">
+                    {copy.whatsappText}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                    <span
+                      dir="ltr"
+                      className="rounded-full bg-[#128C7E]/10 px-2.5 py-1 font-mono text-[#0b6f62] dark:text-[#4ade80]"
+                    >
+                      #{order.number}
+                    </span>
+                    <span className="rounded-full border border-border bg-background/70 px-2.5 py-1 text-muted-foreground">
+                      {price(order.total)}
+                    </span>
+                    <span className="rounded-full border border-[#25D366]/30 bg-[#25D366]/10 px-2.5 py-1 text-[#128C7E] dark:text-[#4ade80]">
+                      {t("confirm.products", { count: order.lines.length })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2.5 lg:items-end">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#25D366]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#1ebe5b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:text-base lg:w-auto lg:px-8"
+                >
+                  <WhatsAppIcon className="h-6 w-6 shrink-0" />
+                  <span>{copy.whatsappButton}</span>
+                </a>
+                <p className="text-center text-[11px] font-semibold leading-5 text-muted-foreground lg:text-end">
+                  {copy.whatsappHint}
+                </p>
+              </div>
+            </div>
           </section>
         )}
 

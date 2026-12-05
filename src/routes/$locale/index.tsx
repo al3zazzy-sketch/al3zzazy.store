@@ -7,10 +7,20 @@ import {
   sortProducts,
 } from "@/lib/services/firebase/productService";
 import { listCategories } from "@/lib/services/firebase/categoryService";
-import { getHomepageSections } from "@/lib/services/firebase/homepageService";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { useHref, useT, useLocalized, useDir, useLocale } from "@/lib/locale";
-import type { Category, Product, HomepageSection, HeroSlide } from "@/lib/types";
+import type { Category, Product } from "@/lib/types";
+import { DEFAULT_HERO_SLIDES, getHeroSlides } from "@/lib/services/heroService";
+import { optimizedImageSrc } from "@/lib/image";
+import {
+  OG_IMAGE,
+  SITE_NAME,
+  localBusinessSchema,
+  organizationSchema,
+  seoLinks,
+  socialMeta,
+  websiteSchema,
+} from "@/lib/seo";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/store";
 import { HOME_BENEFITS } from "@/lib/content";
 import { Reveal } from "@/components/common/Reveal";
@@ -24,6 +34,69 @@ import { TestimonialSlider } from "@/components/home/TestimonialSlider";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
 
 export const Route = createFileRoute("/$locale/")({
+  // Resolved before the page renders (SSR included) so the hero never swaps
+  // slides/images after the first paint.
+  loader: () => getHeroSlides(),
+  staleTime: 5 * 60 * 1000,
+  head: ({ loaderData, params }) => {
+    const locale = params.locale === "en" ? "en" : "ar";
+    const firstSlideImage = optimizedImageSrc(loaderData?.[0]?.image) || OG_IMAGE;
+    const title =
+      locale === "ar"
+        ? "العزازي مول كفر الزيات | محلات العزازي مول وملابس الأطفال والمستلزمات المدرسية"
+        : "Al Azazy Mall Kafr El Zayat | Kids Fashion & School Supplies";
+    const description =
+      locale === "ar"
+        ? "العزازي مول كفر الزيات — محلات العزازي مول للتسوق في كفر الزيات ومحافظة الغربية: ملابس أطفال وحديثي ولادة ومحير، حقائب ومستلزمات مدرسية بأسعار مناسبة وتوصيل سريع ودفع عند الاستلام."
+        : "Al Azazy Mall in Kafr El Zayat, Gharbia — kids fashion, newborn and teen clothing plus school bags and supplies with fast delivery and cash on delivery across Egypt.";
+    const keywords =
+      locale === "ar"
+        ? [
+            "العزازي مول",
+            "محور العزازي مول",
+            "العزازي مول كفر الزيات",
+            "محلات العزازي مول",
+            "التسوق في كفر الزيات",
+            "المحلات التجارية في كفر الزيات",
+            "ملابس أطفال كفر الزيات",
+            "مستلزمات مدرسية كفر الزيات",
+          ]
+        : [
+            "Al Azazy Mall Kafr El Zayat",
+            "Al3azzazy Mall",
+            "shopping in Kafr El Zayat",
+            "kids clothing Kafr El Zayat",
+            "school supplies Gharbia",
+          ];
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { name: "keywords", content: keywords.join(", ") },
+        ...socialMeta({ title, description, path: "/", locale, image: firstSlideImage }),
+      ],
+      links: [
+        ...seoLinks("/", locale),
+        {
+          rel: "preload",
+          as: "image",
+          href: firstSlideImage,
+          fetchPriority: "high",
+          ...(firstSlideImage.endsWith(".webp") ? { type: "image/webp" } : {}),
+        },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [organizationSchema(), localBusinessSchema(), websiteSchema()],
+          }),
+        },
+      ],
+    };
+  },
   component: StorefrontHomePage,
 });
 
@@ -55,11 +128,11 @@ function ProductSection({
       <div className={CONTAINER}>
         <Reveal>
           <SectionHeading
-            eyebrow={eyebrow}
             title={title}
-            subtitle={subtitle}
-            viewAllHref={viewAllHref}
-            viewAllLabel={viewAllLabel}
+            {...(eyebrow ? { eyebrow } : {})}
+            {...(subtitle ? { subtitle } : {})}
+            {...(viewAllHref ? { viewAllHref } : {})}
+            {...(viewAllLabel ? { viewAllLabel } : {})}
           />
         </Reveal>
         {loading ? <ProductGridSkeleton count={4} /> : <ProductRail products={products} />}
@@ -77,24 +150,18 @@ function StorefrontHomePage() {
   const [featured, setFeatured] = useState<Product[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [homepageData, setHomepageData] = useState<HomepageSection[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [productsLoaded, setProductsLoaded] = useState(false);
 
+  // Only the above-the-fold data is fetched immediately.
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const [feat, all, cats, sections] = await Promise.all([
-          featuredProducts(12),
-          listAllActiveProducts(),
-          listCategories(),
-          getHomepageSections(),
-        ]);
+        const [feat, cats] = await Promise.all([featuredProducts(12), listCategories()]);
         if (cancelled) return;
         setFeatured(feat);
-        setAllProducts(all);
         setCategories(cats);
-        setHomepageData(sections);
       } catch (err) {
         console.error("Failed to load storefront home data", err);
       } finally {
@@ -104,6 +171,39 @@ function StorefrontHomePage() {
     load();
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // The full catalog (up to 200 documents) feeds only the sections far below the
+  // fold, so it is read when the browser is idle instead of competing with the
+  // hero image and the first paint.
+  useEffect(() => {
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const loadAll = async () => {
+      try {
+        const all = await listAllActiveProducts();
+        if (!cancelled) setAllProducts(all);
+      } catch (err) {
+        console.error("Failed to load storefront catalog", err);
+      } finally {
+        if (!cancelled) setProductsLoaded(true);
+      }
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(loadAll, { timeout: 1200 });
+    } else {
+      timeoutId = setTimeout(loadAll, 300);
+    }
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timeoutId) clearTimeout(timeoutId);
     };
   }, []);
 
@@ -124,23 +224,10 @@ function StorefrontHomePage() {
     .slice(0, 8);
   const school = allProducts.filter((p) => p.category === "school-supplies").slice(0, 8);
 
-  // Hero slides come from the CMS `hero` section; fall back to a kids/school default.
-  const heroSection = homepageData.find((s) => s.id === "hero" && s.active);
-  const defaultSlides: HeroSlide[] = [
-    {
-      id: "default-slide-1",
-      headingAr: "العزازي — عالم ملابس الأطفال والمدرسة",
-      headingEn: "Al3azzazy — Kids Fashion & School Supplies",
-      descriptionAr:
-        "أرقى التشكيلات لجميع الأعمار من حديثي الولادة وحتى المراهقين بجودة عالية وأسعار ممتازة.",
-      descriptionEn: "Top quality fashion for babies, kids & teens plus school bags and tools.",
-      buttonTextAr: "تصفح التشكيلة",
-      buttonTextEn: "Explore Collection",
-      buttonLink: "/collections/children-clothing",
-      image: "",
-    },
-  ];
-  const slides = (heroSection?.content?.["slides"] as HeroSlide[]) || defaultSlides;
+  // Hero slides are resolved by the route loader (server-rendered), so the
+  // first paint already shows the final slide copy and image.
+  const loaderSlides = Route.useLoaderData() ?? [];
+  const slides = loaderSlides.length > 0 ? loaderSlides : DEFAULT_HERO_SLIDES;
 
   const benefitIcons = [ShieldCheck, Heart, Sparkles, Truck];
   const catCols = categories.length <= 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
@@ -173,7 +260,8 @@ function StorefrontHomePage() {
             <div className={`grid grid-cols-1 gap-6 ${catCols} md:gap-8`}>
               {categories.map((cat, i) => (
                 <Reveal key={cat.handle || i} delay={i * 80}>
-                  <CategoryCard category={cat} priority={i < 3} />
+                  {/* Below the hero: always lazy, so category art never competes with the LCP image. */}
+                  <CategoryCard category={cat} />
                 </Reveal>
               ))}
             </div>
@@ -233,6 +321,7 @@ function StorefrontHomePage() {
         products={clothing}
         viewAllHref={href("/collections/children-clothing")}
         viewAllLabel={t("section.viewAll")}
+        loading={!productsLoaded}
       />
 
       {/* ── School Essentials ──────────────────────────────── */}
@@ -242,6 +331,7 @@ function StorefrontHomePage() {
         products={school}
         viewAllHref={href("/collections/school-supplies")}
         viewAllLabel={t("section.viewAll")}
+        loading={!productsLoaded}
         tinted
       />
 
@@ -252,6 +342,7 @@ function StorefrontHomePage() {
         products={newArrivals}
         viewAllHref={href("/collections")}
         viewAllLabel={t("section.viewAll")}
+        loading={!productsLoaded}
       />
 
       {/* ── Why Choose Us ──────────────────────────────────── */}
@@ -274,7 +365,7 @@ function StorefrontHomePage() {
                       <Icon className="size-7" strokeWidth={1.5} />
                     </span>
                     <div>
-                      <h4 className="mb-2 text-lg font-bold text-foreground">{L(benefit.title)}</h4>
+                      <h3 className="mb-2 text-lg font-bold text-foreground">{L(benefit.title)}</h3>
                       <p className="text-sm leading-relaxed text-muted-foreground">
                         {L(benefit.desc)}
                       </p>
@@ -294,6 +385,7 @@ function StorefrontHomePage() {
         products={bestSellers}
         viewAllHref={href("/collections")}
         viewAllLabel={t("section.viewAll")}
+        loading={!productsLoaded}
         tinted
       />
 

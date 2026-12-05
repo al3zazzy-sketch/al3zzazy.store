@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { validateCoupon } from "@/lib/services/firebase/couponService";
 
 export const Route = createFileRoute("/$locale/checkout/")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: CheckoutPage,
 });
 

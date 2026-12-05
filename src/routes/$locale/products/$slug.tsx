@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { useProductSeo } from "@/lib/useProductSeo";
+import type { Locale } from "@/lib/types";
 
 export const Route = createFileRoute("/$locale/products/$slug")({
   component: ProductDetailsPage,
@@ -54,6 +56,8 @@ function ProductDetailsPage() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [viewerCount, setViewerCount] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useProductSeo(product, (locale === "en" ? "en" : "ar") as Locale);
 
   useEffect(() => {
     async function load() {

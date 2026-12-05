@@ -28,7 +28,7 @@ export function Al3azzazyLoader({
     lg: "p-8 space-y-4",
   };
 
-  const storeLogo = "/icons/logo.png";
+  const storeLogo = "/images/brand/logo-320.webp";
 
   const content = (
     <div

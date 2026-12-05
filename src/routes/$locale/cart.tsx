@@ -6,6 +6,7 @@ import { Trash2, ShoppingBag, ArrowLeft, ArrowRight, ShieldCheck, Truck } from "
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/$locale/cart")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, follow" }] }),
   component: CartPage,
 });
 

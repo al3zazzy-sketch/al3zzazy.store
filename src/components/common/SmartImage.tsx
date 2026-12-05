@@ -16,6 +16,8 @@ interface SmartImageProps {
   priority?: boolean;
   objectFit?: ObjectFit;
   sizes?: string;
+  /** Responsive candidates, e.g. "/a-400.webp 400w, /a-800.webp 800w". */
+  srcSet?: string;
   width?: number;
   height?: number;
   /** Classes for the wrapper element. */
@@ -47,6 +49,7 @@ export function SmartImage({
   priority = false,
   objectFit = "cover",
   sizes,
+  srcSet,
   width,
   height,
   className = "",
@@ -96,19 +99,17 @@ export function SmartImage({
   const wrapperStyle: CSSProperties = {};
   if (aspectRatio && !fill) wrapperStyle.aspectRatio = aspectRatio;
 
-  const wrapperClass = [
-    fill ? "absolute inset-0" : "relative",
-    "overflow-hidden",
-    className,
-  ]
+  const wrapperClass = [fill ? "absolute inset-0" : "relative", "overflow-hidden", className]
     .filter(Boolean)
     .join(" ");
 
+  // Above-the-fold images paint immediately: no opacity fade (a fade delays LCP)
+  // and no skeleton overlay competing with the real image.
   const imgClass = [
     positioned ? "absolute inset-0 h-full w-full" : "block h-full w-full",
     objectFit === "contain" ? "object-contain" : "object-cover",
     "shg-img",
-    status === "loaded" ? "shg-img--ready" : "",
+    priority || status === "loaded" ? "shg-img--ready" : "",
     imgClassName,
   ]
     .filter(Boolean)
@@ -124,6 +125,7 @@ export function SmartImage({
           {...(width ? { width } : {})}
           {...(height ? { height } : {})}
           {...(sizes ? { sizes } : {})}
+          {...(srcSet ? { srcSet } : {})}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
@@ -136,12 +138,9 @@ export function SmartImage({
         />
       ) : null}
 
-      {/* Loading skeleton */}
-      {status === "loading" && (
-        <div
-          aria-hidden="true"
-          className={`shg-skel absolute inset-0 ${placeholderClassName}`}
-        />
+      {/* Loading skeleton (skipped for the LCP image) */}
+      {status === "loading" && !priority && (
+        <div aria-hidden="true" className={`shg-skel absolute inset-0 ${placeholderClassName}`} />
       )}
 
       {/* Graceful error placeholder — never a broken-image icon */}

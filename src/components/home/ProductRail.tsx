@@ -27,7 +27,8 @@ export function ProductRail({ products }: { products: Product[] }) {
       <div className="hidden gap-6 md:grid md:grid-cols-3 xl:grid-cols-4">
         {products.map((product, i) => (
           <Reveal key={product.id} delay={i * 70}>
-            <ProductCard product={product} priority={i < 2} />
+            {/* Cards are below the fold: keep them lazy so they never delay the hero. */}
+            <ProductCard product={product} />
           </Reveal>
         ))}
       </div>

@@ -20,6 +20,7 @@ export const Route = createFileRoute("/$locale/search")({
     const locale = isLocale(ctx?.params?.locale) ? ctx.params.locale : DEFAULT_LOCALE;
     return {
       meta: [
+        { name: "robots", content: "noindex, follow" },
         {
           title: q
             ? translate(locale, "search.metaTitleQuery", { query: q })
@@ -86,13 +87,6 @@ function SearchPage() {
     navigate({ to: href("/search"), search: { q: "" } });
   };
 
-  const popularSearches = [
-    t("search.popular1"),
-    t("search.popular2"),
-    t("search.popular3"),
-    t("search.popular4"),
-  ];
-
   return (
     <div
       className={cn(
@@ -150,24 +144,6 @@ function SearchPage() {
             <span>{t("header.searchShort")}</span>
           </button>
         </form>
-
-        {/* POPULAR SEARCH SUGGESTIONS */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-gray-500">
-          <span className="text-gray-400">{t("search.popular")}:</span>
-          {popularSearches.map((term, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => {
-                setInputVal(term);
-                navigate({ to: href("/search"), search: { q: term } });
-              }}
-              className="px-3 py-1 bg-gray-100 hover:bg-sky-50 hover:text-sky-700 border border-gray-200 rounded-full transition-colors text-[11px]"
-            >
-              {term}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* RESULTS DISPLAY SECTION */}

@@ -10,8 +10,16 @@ import {
 import { getCategory } from "@/lib/services/firebase/categoryService";
 import { listSubcategories } from "@/lib/services/firebase/subcategoryService";
 import { useHref, useT, useDir, useLocalized } from "@/lib/locale";
-import { ChevronLeft, ChevronRight, Home, ChevronDown, SlidersHorizontal, Filter } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  ChevronDown,
+  SlidersHorizontal,
+  Filter,
+} from "lucide-react";
 import type { Category, CategoryHandle, Product, SortKey, Subcategory } from "@/lib/types";
+import { breadcrumbSchema, seoLinks, socialMeta } from "@/lib/seo";
 
 const categorySearchSchema = z.object({
   sort: z
@@ -21,7 +29,51 @@ const categorySearchSchema = z.object({
   subcategory: z.string().optional().catch(undefined),
 });
 
+const CATEGORY_LABELS: Record<string, { ar: string; en: string }> = {
+  "children-clothing": { ar: "ملابس الأطفال", en: "Kids Clothing" },
+  "kids-clothing": { ar: "ملابس الأطفال", en: "Kids Clothing" },
+  "newborn-clothing": { ar: "ملابس حديثي الولادة", en: "Newborn Clothing" },
+  "teens-clothing": { ar: "ملابس المحير", en: "Teen Clothing" },
+  "school-supplies": { ar: "المستلزمات المدرسية", en: "School Supplies" },
+};
+
 export const Route = createFileRoute("/$locale/collections/$category")({
+  head: ({ params }) => {
+    const locale = params.locale === "en" ? "en" : "ar";
+    const handle = String(params.category ?? "");
+    const label = CATEGORY_LABELS[handle]?.[locale] ?? handle.replace(/-/g, " ");
+    const title =
+      locale === "ar"
+        ? `${label} في كفر الزيات | العزازي مول`
+        : `${label} in Kafr El Zayat | Al3azzazy Mall`;
+    const description =
+      locale === "ar"
+        ? `تسوق ${label} من العزازي مول كفر الزيات — محافظة الغربية. جودة عالية وأسعار مناسبة وتوصيل سريع مع الدفع عند الاستلام.`
+        : `Shop ${label} at Al3azzazy Mall, Kafr El Zayat (Gharbia) — quality products, fair prices, fast delivery and cash on delivery.`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        ...socialMeta({ title, description, path: `/collections/${handle}`, locale }),
+      ],
+      links: seoLinks(`/collections/${handle}`, locale),
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              breadcrumbSchema([
+                { name: "الرئيسية", path: `/${locale}` },
+                { name: "المتجر", path: `/${locale}/collections` },
+                { name: label, path: `/${locale}/collections/${handle}` },
+              ]),
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: StorefrontCategoryCollectionPage,
   validateSearch: categorySearchSchema,
 });
@@ -160,7 +212,7 @@ function StorefrontCategoryCollectionPage() {
       setProducts(prodData);
       // Filter subcategories to only show those belonging to this category
       const catSubs = subData.filter(
-        (s) => s.parentCategoryId === catData?.id || s.parentCategoryId === catData?.handle
+        (s) => s.parentCategoryId === catData?.id || s.parentCategoryId === catData?.handle,
       );
       setSubcategories(catSubs);
       setLoading(false);

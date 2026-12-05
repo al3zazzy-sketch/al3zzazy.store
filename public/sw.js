@@ -1,9 +1,11 @@
-const CACHE_NAME = "Al3azzazy-v1";
+const CACHE_NAME = "Al3azzazy-v2";
 
 // Files to cache on install
 const PRECACHE_URLS = ["/", "/ar", "/manifest.json", "/favicon.ico"];
 
-// Install: precache static assets
+const STATIC_DESTINATIONS = ["image", "style", "script", "font"];
+
+// Install: precache the shell
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -13,7 +15,7 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate: remove old caches
+// Activate: drop older caches (e.g. the previous hero/logo assets)
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -25,17 +27,15 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch: network-first strategy with cache fallback
+// Fetch:
+// - Static assets (images, scripts, styles, fonts): cache-first, revalidated in
+//   the background — repeat visits paint without waiting on the network.
+// - Everything else (pages, data): network-first with a cache fallback.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
-  // Only handle GET requests
   if (request.method !== "GET") return;
-
-  // Skip cross-origin requests and chrome-extension
   if (!request.url.startsWith(self.location.origin)) return;
-
-  // Skip Firebase & API requests — always network
   if (
     request.url.includes("firestore.googleapis.com") ||
     request.url.includes("firebase") ||
@@ -43,17 +43,26 @@ self.addEventListener("fetch", (event) => {
   )
     return;
 
+  if (STATIC_DESTINATIONS.includes(request.destination)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) cache.put(request, response.clone());
+            return response;
+          })
+          .catch(() => cached);
+        return cached || network;
+      }),
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(request)
       .then((response) => {
-        // Cache successful responses for static assets
-        if (
-          response.ok &&
-          (request.destination === "image" ||
-            request.destination === "style" ||
-            request.destination === "script" ||
-            request.destination === "font")
-        ) {
+        if (response.ok) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }

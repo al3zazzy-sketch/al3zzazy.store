@@ -13,24 +13,47 @@ export function Footer() {
   const ArrowIcon = dir === "rtl" ? ChevronLeft : ChevronRight;
   const [settings, setSettings] = useState<StoreSettings | null>(null);
 
+  // The footer is below the fold and the store details rarely change — read them
+  // once the browser is idle instead of during the initial load.
   useEffect(() => {
-    async function load() {
-      const data = await getSettings();
-      setSettings(data);
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      try {
+        const data = await getSettings();
+        if (!cancelled) setSettings(data);
+      } catch {
+        /* keep the built-in defaults */
+      }
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(load, { timeout: 2000 });
+    } else {
+      timeoutId = setTimeout(load, 600);
     }
-    load();
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, []);
 
   const csPhone = settings?.customerServicePhone || settings?.phone || "01207864015";
   const salesPhone = settings?.salesPhone || "01016787142";
   const emailAddr = settings?.email || "info@al3azzazy.com";
-  const facebookUrl = settings?.social?.facebook || "https://www.facebook.com/share/1LmRjaCWsU/?mibextid=wwXIfr";
+  const facebookUrl =
+    settings?.social?.facebook || "https://www.facebook.com/share/1LmRjaCWsU/?mibextid=wwXIfr";
   const tiktokUrl = settings?.social?.tiktok || "";
   const telegramUrl = settings?.social?.telegram || "";
   const address = settings?.address || "كفر الزيات — محافظة الغربية — مصر";
   const locationUrl = settings?.locationUrl || "";
 
-  const storeLogo = "/icons/logo.png";
+  const storeLogo = "/images/brand/logo-320.webp";
 
   return (
     <footer className="relative bg-slate-900 text-slate-300 mt-16 transition-colors">
@@ -44,6 +67,10 @@ export function Footer() {
               <img
                 src={storeLogo}
                 alt={t("brand.logoAlt")}
+                width={140}
+                height={48}
+                loading="lazy"
+                decoding="async"
                 className="h-12 w-auto object-contain"
               />
             </div>
@@ -101,8 +128,12 @@ export function Footer() {
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500/10 text-sky-400 ring-1 ring-sky-500/20 hover:bg-black hover:text-white hover:ring-black transition-all duration-200"
                 >
                   {/* TikTok SVG */}
-                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.2 8.2 0 004.81 1.54V6.77a4.85 4.85 0 01-1.04-.08z"/>
+                  <svg
+                    className="h-4 w-4 fill-current"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.2 8.2 0 004.81 1.54V6.77a4.85 4.85 0 01-1.04-.08z" />
                   </svg>
                 </a>
               )}
@@ -117,8 +148,12 @@ export function Footer() {
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500/10 text-sky-400 ring-1 ring-sky-500/20 hover:bg-[#229ED9] hover:text-white hover:ring-[#229ED9] transition-all duration-200"
                 >
                   {/* Telegram SVG */}
-                  <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                  <svg
+                    className="h-4 w-4 fill-current"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
                   </svg>
                 </a>
               )}

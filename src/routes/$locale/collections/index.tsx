@@ -11,6 +11,7 @@ import { listCategories } from "@/lib/services/firebase/categoryService";
 import { useHref, useT, useDir, useLocalized } from "@/lib/locale";
 import { ChevronLeft, ChevronRight, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import type { Category, CategoryHandle, Product, SortKey } from "@/lib/types";
+import { breadcrumbSchema, seoLinks, socialMeta } from "@/lib/seo";
 
 const collectionsSearchSchema = z.object({
   sort: z
@@ -22,6 +23,39 @@ const collectionsSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/$locale/collections/")({
+  head: ({ params }) => {
+    const locale = params.locale === "en" ? "en" : "ar";
+    const title =
+      locale === "ar"
+        ? "تصفح ملابس الأطفال والمستلزمات المدرسية | العزازي مول كفر الزيات"
+        : "Shop kids clothing & school supplies | Al3azzazy Kafr El Zayat";
+    const description =
+      locale === "ar"
+        ? "تسوق من العزازي مول كفر الزيات: ملابس أطفال وحديثي ولادة ومحير، شنط ومقالم وأدوات مدرسية بأفضل الأسعار مع توصيل سريع داخل مصر."
+        : "Shop kids, newborn and teen clothing plus school bags and supplies from Al3azzazy Mall, Kafr El Zayat — fast delivery across Egypt.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        ...socialMeta({ title, description, path: "/collections", locale }),
+      ],
+      links: seoLinks("/collections", locale),
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              breadcrumbSchema([
+                { name: "الرئيسية", path: `/${locale}` },
+                { name: "المتجر", path: `/${locale}/collections` },
+              ]),
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: StorefrontCollectionsIndexPage,
   validateSearch: collectionsSearchSchema,
 });

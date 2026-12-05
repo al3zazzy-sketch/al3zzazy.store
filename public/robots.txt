@@ -1,6 +1,20 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /admin
 
-Sitemap: https://Al3azzazy-eg.com/sitemap.xml
+# Private / transactional pages — never indexed
+Disallow: /admin
+Disallow: /admin/
+Disallow: /ar/admin
+Disallow: /en/admin
+Disallow: /ar/cart
+Disallow: /en/cart
+Disallow: /ar/checkout
+Disallow: /en/checkout
+Disallow: /ar/account
+Disallow: /en/account
+Disallow: /ar/wishlist
+Disallow: /en/wishlist
+Disallow: /ar/search
+Disallow: /en/search
+
+Sitemap: https://al3azzazy-eg.com/sitemap.xml

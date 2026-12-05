@@ -654,89 +654,6 @@
   }
 }
 
-@keyframes shg-glow {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.9);
-  }
-
-  50% {
-    opacity: 0.7;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes shg-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes shg-bar {
-  0% {
-    transform: translateX(-140%);
-  }
-
-  100% {
-    transform: translateX(340%);
-  }
-}
-
-/* ── Full-page preloader ─────────────────────────────────────── */
-.shg-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  /* above header (9999) and mobile drawer (100000) */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  /* Opaque brand background — fully hides the app behind it. */
-  background: radial-gradient(130% 130% at 50% 0%, #ffffff 0%, var(--background) 58%, #f6efe9 100%);
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity 500ms ease,
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.shg-splash--leaving {
-  opacity: 0;
-  transform: scale(1.05);
-  pointer-events: none;
-}
-
-.shg-splash__glow {
-  animation: shg-glow 2.4s ease-in-out infinite;
-}
-
-.shg-splash__mark {
-  animation: shg-float 3.4s ease-in-out infinite;
-}
-
-.shg-splash__track {
-  position: relative;
-  overflow: hidden;
-  border-radius: 9999px;
-}
-
-.shg-splash__bar {
-  position: absolute;
-  inset-block: 0;
-  inline-size: 42%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, transparent, var(--brand), transparent);
-  animation: shg-bar 1.4s ease-in-out infinite;
-}
-
 /* ── SmartImage skeleton placeholder ─────────────────────────── */
 .shg-skel {
   position: relative;
@@ -805,4 +722,139 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Cart drawer / mobile cart modal ─────────────────────────── */
+/* Mobile: centred dialog that scales up gently.
+   Desktop (>=640px): the original side panel, sliding in from its edge. */
+@keyframes cart-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cart-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cart-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cart-modal-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes cart-slide-in-ltr {
+  from {
+    opacity: 0.5;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cart-slide-out-ltr {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes cart-slide-in-rtl {
+  from {
+    opacity: 0.5;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cart-slide-out-rtl {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(-100%);
+  }
+}
+
+.cart-backdrop-in {
+  animation: cart-fade-in 220ms ease-out both;
+}
+
+.cart-backdrop-out {
+  animation: cart-fade-out 180ms ease-in both;
+}
+
+.cart-panel {
+  backface-visibility: hidden;
+}
+
+.cart-panel-in-ltr,
+.cart-panel-in-rtl {
+  animation: cart-modal-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cart-panel-out-ltr,
+.cart-panel-out-rtl {
+  animation: cart-modal-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (min-width: 640px) {
+  .cart-panel-in-ltr {
+    animation: cart-slide-in-ltr 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cart-panel-in-rtl {
+    animation: cart-slide-in-rtl 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .cart-panel-out-ltr {
+    animation: cart-slide-out-ltr 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  .cart-panel-out-rtl {
+    animation: cart-slide-out-rtl 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-backdrop-in,
+  .cart-backdrop-out,
+  .cart-panel-in-ltr,
+  .cart-panel-in-rtl,
+  .cart-panel-out-ltr,
+  .cart-panel-out-rtl {
+    animation-duration: 1ms !important;
+  }
 }

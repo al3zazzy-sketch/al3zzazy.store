@@ -1,8 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { seoLinks, socialMeta } from "@/lib/seo";
 import { Sparkles, ShieldCheck, Shirt, HeartHandshake, ChevronLeft } from "lucide-react";
 import { useHref, useT, useDir } from "@/lib/locale";
 
 export const Route = createFileRoute("/$locale/about")({
+  head: ({ params }) => {
+    const locale = params.locale === "en" ? "en" : "ar";
+    const title =
+      locale === "ar"
+        ? "عن العزازي مول كفر الزيات | محلات العزازي مول"
+        : "About Al3azzazy Mall, Kafr El Zayat";
+    const description =
+      locale === "ar"
+        ? "تعرّف على العزازي مول في كفر الزيات — محافظة الغربية: محلات ملابس الأطفال وحديثي الولادة والمحير والمستلزمات المدرسية، ورؤيتنا في تقديم جودة عالية بأسعار مناسبة للأسر المصرية."
+        : "Learn about Al3azzazy Mall in Kafr El Zayat, Gharbia — kids, newborn and teen fashion plus school supplies for Egyptian families.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        ...socialMeta({ title, description, path: "/about", locale }),
+      ],
+      links: seoLinks("/about", locale),
+    };
+  },
   component: AboutPage,
 });
 
@@ -31,7 +51,9 @@ function AboutPage() {
           <div className="h-12 w-12 rounded-xl bg-sky-50 dark:bg-sky-950 flex items-center justify-center text-sky-600 dark:text-sky-400">
             <Shirt className="h-6 w-6" />
           </div>
-          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">{t("about.factoriesTitle")}</h3>
+          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">
+            {t("about.factoriesTitle")}
+          </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {t("about.factoriesText")}
           </p>
@@ -41,7 +63,9 @@ function AboutPage() {
           <div className="h-12 w-12 rounded-xl bg-sky-50 dark:bg-sky-950 flex items-center justify-center text-sky-600 dark:text-sky-400">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">{t("about.warrantyTitle")}</h3>
+          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">
+            {t("about.warrantyTitle")}
+          </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {t("about.warrantyText")}
           </p>
@@ -51,7 +75,9 @@ function AboutPage() {
           <div className="h-12 w-12 rounded-xl bg-sky-50 dark:bg-sky-950 flex items-center justify-center text-sky-600 dark:text-sky-400">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">{t("about.cottonTitle")}</h3>
+          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">
+            {t("about.cottonTitle")}
+          </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {t("about.cottonText")}
           </p>
@@ -61,7 +87,9 @@ function AboutPage() {
           <div className="h-12 w-12 rounded-xl bg-sky-50 dark:bg-sky-950 flex items-center justify-center text-sky-600 dark:text-sky-400">
             <HeartHandshake className="h-6 w-6" />
           </div>
-          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">{t("about.supportTitle")}</h3>
+          <h3 className="font-black text-base text-slate-900 dark:text-slate-100">
+            {t("about.supportTitle")}
+          </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             {t("about.supportText")}
           </p>

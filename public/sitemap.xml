@@ -1,52 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Homepage -->
   <url>
-    <loc>https://Al3azzazy-eg.com/ar</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en" />
+    <loc>https://al3azzazy-eg.com/ar</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://al3azzazy-eg.com/ar" />
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://Al3azzazy-eg.com/en</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en" />
+    <loc>https://al3azzazy-eg.com/en</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://al3azzazy-eg.com/ar" />
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+
+  <!-- Store -->
   <url>
-    <loc>https://Al3azzazy-eg.com/ar/collections/mattresses</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar/collections/mattresses" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en/collections/mattresses" />
+    <loc>https://al3azzazy-eg.com/ar/collections</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/collections" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/collections" />
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://al3azzazy-eg.com/en/collections</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/collections" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/collections" />
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Categories -->
+  <url>
+    <loc>https://al3azzazy-eg.com/ar/collections/children-clothing</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/collections/children-clothing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/collections/children-clothing" />
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://Al3azzazy-eg.com/ar/collections/pillows</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar/collections/pillows" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en/collections/pillows" />
+    <loc>https://al3azzazy-eg.com/ar/collections/newborn-clothing</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/collections/newborn-clothing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/collections/newborn-clothing" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://Al3azzazy-eg.com/ar/collections/toppers</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar/collections/toppers" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en/collections/toppers" />
+    <loc>https://al3azzazy-eg.com/ar/collections/teens-clothing</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/collections/teens-clothing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/collections/teens-clothing" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://Al3azzazy-eg.com/ar/about</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar/about" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en/about" />
+    <loc>https://al3azzazy-eg.com/ar/collections/school-supplies</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/collections/school-supplies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/collections/school-supplies" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Informational pages -->
+  <url>
+    <loc>https://al3azzazy-eg.com/ar/about</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/about" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/about" />
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://Al3azzazy-eg.com/ar/contact</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://Al3azzazy-eg.com/ar/contact" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://Al3azzazy-eg.com/en/contact" />
+    <loc>https://al3azzazy-eg.com/ar/contact</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/contact" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/contact" />
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://al3azzazy-eg.com/ar/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/privacy" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://al3azzazy-eg.com/ar/terms</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/terms" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://al3azzazy-eg.com/ar/returns</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://al3azzazy-eg.com/ar/returns" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://al3azzazy-eg.com/en/returns" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

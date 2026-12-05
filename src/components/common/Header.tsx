@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -50,21 +50,37 @@ export function Header() {
     setCurrentPath(window.location.pathname);
   }, [locale]);
 
-  // Load categories and subcategories
-  useEffect(() => {
-    async function loadCategories() {
-      const [cats, subs] = await Promise.all([listCategories(), listSubcategories()]);
-      setCategories(cats);
-      const map: Record<string, Subcategory[]> = {};
-      subs.forEach((sub) => {
-        if (!map[sub.parentCategoryId]) {
-          map[sub.parentCategoryId] = [];
-        }
-        map[sub.parentCategoryId].push(sub);
+  // Categories power the main nav, so they load right away (service-cached, and
+  // shared with the homepage). Subcategories only feed the dropdown menus, so
+  // they are fetched the first time a visitor actually opens one.
+  const subcategoriesRequested = useRef(false);
+  const ensureSubcategories = useCallback(() => {
+    if (subcategoriesRequested.current) return;
+    subcategoriesRequested.current = true;
+    listSubcategories()
+      .then((subs) => {
+        const map: Record<string, Subcategory[]> = {};
+        subs.forEach((sub) => {
+          if (!map[sub.parentCategoryId]) map[sub.parentCategoryId] = [];
+          map[sub.parentCategoryId]!.push(sub);
+        });
+        setSubcategoriesMap(map);
+      })
+      .catch(() => {
+        subcategoriesRequested.current = false;
       });
-      setSubcategoriesMap(map);
-    }
-    loadCategories();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    listCategories()
+      .then((cats) => {
+        if (!cancelled) setCategories(cats);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -115,6 +131,7 @@ export function Header() {
     if (hoverTimeoutRef.current) {
       clearTimeout(hoverTimeoutRef.current);
     }
+    ensureSubcategories();
     setHoveredCategory(categoryHandle);
   };
 
@@ -146,7 +163,7 @@ export function Header() {
   ];
 
   const ChevronIcon = isRTL ? ChevronLeft : ChevronRight;
-  const storeLogo = "/icons/logo.png";
+  const storeLogo = "/images/brand/logo-320.webp";
 
   const mobileDrawerMarkup = (
     <div
@@ -178,13 +195,12 @@ export function Header() {
         dir={isRTL ? "rtl" : "ltr"}
       >
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-sky-100 shrink-0 bg-sky-50/50">
-          <Link to={href("/")} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2">
-            <img
-              src={storeLogo}
-              alt={t("brand.logoAlt")}
-              className="h-11 w-auto object-contain"
-            />
-            <span className="font-bold text-sky-800 text-sm">{t("brand.name")}</span>
+          <Link
+            to={href("/")}
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2"
+          >
+            <img src={storeLogo} alt={t("brand.logoAlt")} className="h-11 w-auto object-contain" />
           </Link>
           <button
             onClick={() => setMobileMenuOpen(false)}
@@ -209,7 +225,8 @@ export function Header() {
                 className: "bg-sky-50 text-sky-700 font-bold border-sky-200",
               }}
               inactiveProps={{
-                className: "text-slate-700 hover:bg-sky-50/50 hover:text-sky-600 border-transparent",
+                className:
+                  "text-slate-700 hover:bg-sky-50/50 hover:text-sky-600 border-transparent",
               }}
               className="flex items-center justify-between py-3 px-4 rounded-xl transition-all text-sm font-bold border"
             >
@@ -276,7 +293,8 @@ export function Header() {
                   className: "bg-sky-50 text-sky-700 font-bold border-sky-200",
                 }}
                 inactiveProps={{
-                  className: "text-slate-700 hover:bg-sky-50/50 hover:text-sky-600 border-transparent",
+                  className:
+                    "text-slate-700 hover:bg-sky-50/50 hover:text-sky-600 border-transparent",
                 }}
                 className="flex items-center justify-between py-3 px-4 rounded-xl transition-all text-sm font-bold border"
               >
@@ -462,6 +480,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
+              if (!mobileMenuOpen) ensureSubcategories();
               setMobileMenuOpen(!mobileMenuOpen);
               setSearchOpenMobile(false);
             }}
@@ -482,6 +501,11 @@ export function Header() {
             <img
               src={storeLogo}
               alt={t("brand.logoAlt")}
+              width={160}
+              height={52}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="h-10 sm:h-12 lg:h-[52px] w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             />
           </Link>
