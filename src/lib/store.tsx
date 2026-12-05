@@ -43,11 +43,12 @@ import {
   getUserOrders,
 } from "@/lib/services/firebase/orderService";
 import { validateCoupon } from "@/lib/services/firebase/couponService";
+import { getSettings, DEFAULT_SETTINGS } from "@/lib/services/firebase/settingsService";
 
 import type { Address, CartLine, CartLineView, Order, PaymentMethod, User } from "@/lib/types";
 
-export const SHIPPING_FLAT = 150;
-export const FREE_SHIPPING_THRESHOLD = 5000;
+export const SHIPPING_FLAT = DEFAULT_SETTINGS.shipping.fee;
+export const FREE_SHIPPING_THRESHOLD = DEFAULT_SETTINGS.shipping.freeThreshold;
 
 interface StoreValue {
   hydrated: boolean;
@@ -112,6 +113,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Product cache: stores products fetched from Firebase keyed by productId
   const [productCache, setProductCache] = useState<Record<string, Product>>({});
   const fetchingRef = useRef<Set<string>>(new Set());
+  const [shippingFee, setShippingFee] = useState<number>(DEFAULT_SETTINGS.shipping.fee);
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState<number>(
+    DEFAULT_SETTINGS.shipping.freeThreshold,
+  );
+
+  // Load store settings (e.g. standard shipping fee & free shipping threshold)
+  useEffect(() => {
+    getSettings()
+      .then((settings) => {
+        if (settings.shipping) {
+          setShippingFee(Number(settings.shipping.fee ?? DEFAULT_SETTINGS.shipping.fee));
+          setFreeShippingThreshold(
+            Number(settings.shipping.freeThreshold ?? DEFAULT_SETTINGS.shipping.freeThreshold),
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Initialize Auth state & Sync Cart/Wishlist/Orders
   useEffect(() => {
@@ -215,7 +234,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const subtotal = cartLines.reduce((sum, line) => sum + line.lineTotal, 0);
   const shipping =
-    cartLines.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT;
+    cartLines.length === 0 || (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold)
+      ? 0
+      : shippingFee;
   const cartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0);
 
   const addToCart = useCallback(
